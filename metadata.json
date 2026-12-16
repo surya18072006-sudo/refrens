@@ -1,0 +1,6 @@
+{
+  "name": "Refrens Quotation Studio",
+  "description": "Free online quotation generator with live GST/VAT calculation, custom branding templates, watermark-free PDF export, 1-click invoice conversion, and editorial brand showcase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,707 @@
+import { AirlineBrandConfig, FantasyBrandConfig, QuotationDocument } from '../types/quotation';
+
+export const COUNTRIES_WITH_STATES: Record<string, string[]> = {
+  India: [
+    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi',
+    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+    'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
+    'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
+    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+  ],
+  'United States': [
+    'Alabama', 'Arizona', 'California', 'Colorado', 'Connecticut', 'Florida',
+    'Georgia', 'Illinois', 'Massachusetts', 'Michigan', 'New Jersey', 'New York',
+    'North Carolina', 'Ohio', 'Pennsylvania', 'Texas', 'Virginia', 'Washington',
+  ],
+  'United Kingdom': ['England', 'Scotland', 'Wales', 'Northern Ireland'],
+  Canada: ['Alberta', 'British Columbia', 'Manitoba', 'Ontario', 'Quebec'],
+  Australia: ['New South Wales', 'Queensland', 'South Australia', 'Victoria', 'Western Australia'],
+  'United Arab Emirates': ['Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Ras Al Khaimah'],
+  Singapore: ['Central Region', 'East Region', 'North Region', 'North-East Region', 'West Region'],
+  Germany: ['Baden-Württemberg', 'Bavaria', 'Berlin', 'Hamburg', 'Hesse', 'North Rhine-Westphalia'],
+  France: ['Auvergne-Rhône-Alpes', 'Île-de-France', 'Nouvelle-Aquitaine', 'Occitanie', 'Provence-Alpes-Côte d’Azur'],
+  Netherlands: ['North Holland', 'South Holland', 'Utrecht', 'North Brabant'],
+  'South Africa': ['Eastern Cape', 'Gauteng', 'KwaZulu-Natal', 'Western Cape'],
+  'Saudi Arabia': ['Riyadh', 'Makkah', 'Eastern Province', 'Madinah'],
+  Malaysia: ['Johor', 'Kuala Lumpur', 'Penang', 'Sabah', 'Sarawak', 'Selangor'],
+  Japan: ['Aichi', 'Fukuoka', 'Hokkaido', 'Kanagawa', 'Kyoto', 'Osaka', 'Tokyo'],
+  Brazil: ['Bahia', 'Minas Gerais', 'Paraná', 'Rio de Janeiro', 'São Paulo'],
+  Ireland: ['Connacht', 'Leinster', 'Munster', 'Ulster'],
+  'New Zealand': ['Auckland', 'Canterbury', 'Wellington'],
+  Switzerland: ['Basel-Stadt', 'Bern', 'Geneva', 'Zurich'],
+  Italy: ['Lazio', 'Lombardy', 'Piedmont', 'Tuscany', 'Veneto'],
+  Spain: ['Andalusia', 'Catalonia', 'Community of Madrid', 'Valencian Community'],
+  Sweden: ['Skåne', 'Stockholm', 'Västra Götaland'],
+  Norway: ['Oslo', 'Vestland', 'Viken'],
+  Denmark: ['Capital Region', 'Central Denmark', 'Southern Denmark'],
+  Indonesia: ['Bali', 'East Java', 'Jakarta', 'West Java'],
+  Philippines: ['Cebu', 'Davao', 'Metro Manila'],
+  Thailand: ['Bangkok', 'Chiang Mai', 'Phuket'],
+  Vietnam: ['Da Nang', 'Hanoi', 'Ho Chi Minh City'],
+  'South Korea': ['Busan', 'Incheon', 'Seoul'],
+  Mexico: ['Jalisco', 'Mexico City', 'Nuevo León'],
+  Poland: ['Lesser Poland', 'Masovia', 'Silesia'],
+  Portugal: ['Lisbon', 'Porto'],
+  Austria: ['Lower Austria', 'Styria', 'Vienna'],
+  Belgium: ['Antwerp', 'Brussels', 'East Flanders'],
+  Finland: ['Pirkanmaa', 'Southwest Finland', 'Uusimaa'],
+  Greece: ['Attica', 'Central Macedonia'],
+  Israel: ['Central', 'Haifa', 'Jerusalem', 'Tel Aviv'],
+  Kenya: ['Kiambu', 'Mombasa', 'Nairobi'],
+  Nigeria: ['Abuja', 'Lagos', 'Rivers'],
+  Egypt: ['Alexandria', 'Cairo', 'Giza'],
+  Qatar: ['Al Rayyan', 'Al Wakrah', 'Doha'],
+  Kuwait: ['Al Asimah', 'Hawalli'],
+  Oman: ['Dhofar', 'Muscat'],
+  Bahrain: ['Capital Governorate', 'Muharraq'],
+  'Sri Lanka': ['Central', 'Southern', 'Western'],
+  Bangladesh: ['Chattogram', 'Dhaka', 'Sylhet'],
+  Nepal: ['Bagmati', 'Gandaki', 'Lumbini'],
+  'Hong Kong': ['Hong Kong Island', 'Kowloon', 'New Territories'],
+  Taiwan: ['Kaohsiung', 'New Taipei', 'Taipei'],
+  Argentina: ['Buenos Aires', 'Córdoba', 'Santa Fe'],
+  Chile: ['Biobío', 'Santiago Metropolitan', 'Valparaíso'],
+  Colombia: ['Antioquia', 'Bogotá', 'Valle del Cauca'],
+  Turkey: ['Ankara', 'Izmir', 'Istanbul'],
+};
+
+export const THEME_SWATCHES = [
+  { name: 'Refrens Violet', hex: '#733DD9' },
+  { name: 'Royal Indigo', hex: '#4F46E5' },
+  { name: 'Rose Magenta', hex: '#E21C79' },
+  { name: 'Deep Slate', hex: '#1E293B' },
+  { name: 'Ocean Cobalt', hex: '#0284C7' },
+  { name: 'Emerald Pine', hex: '#059669' },
+  { name: 'Teal Harbor', hex: '#0D9488' },
+  { name: 'Amber Gold', hex: '#D97706' },
+  { name: 'Crimson Red', hex: '#DC2626' },
+  { name: 'Bronze Charcoal', hex: '#475569' },
+  { name: 'Plum Berry', hex: '#9333EA' },
+  { name: 'Forest Olive', hex: '#3F6212' },
+];
+
+export function formatIsoDate(offsetDays = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split('T')[0];
+}
+
+export function createBlankQuotation(): QuotationDocument {
+  return {
+    id: `doc-${Date.now()}`,
+    documentKind: 'quotation',
+    title: 'Quotation',
+    subtitle: '',
+    showSubtitle: false,
+    quotationNoLabel: 'Quotation No*',
+    quotationNo: 'QTN-00001',
+    dateLabel: 'Quotation Date*',
+    quotationDate: formatIsoDate(0),
+    validTillLabel: 'Valid Till Date',
+    validTillDate: formatIsoDate(15),
+    metaCustomFields: [],
+    logoDataUrl: '',
+    logoWidth: 140,
+    vendor: {
+      sectionLabel: 'Quotation By',
+      country: 'India',
+      name: '',
+      taxId: '',
+      street: '',
+      city: '',
+      state: 'Karnataka',
+      postalCode: '',
+      email: '',
+      phone: '',
+      customFields: [],
+    },
+    client: {
+      sectionLabel: 'Quotation For',
+      country: 'India',
+      name: '',
+      taxId: '',
+      street: '',
+      city: '',
+      state: 'Karnataka',
+      postalCode: '',
+      email: '',
+      phone: '',
+      customFields: [],
+    },
+    shipping: {
+      enabled: false,
+      name: '',
+      street: '',
+      city: '',
+      state: '',
+      postalCode: '',
+      country: 'India',
+    },
+    currencyCode: 'INR',
+    taxConfig: {
+      type: 'gst_india',
+      mode: 'exclusive',
+      gstSplit: 'auto',
+      defaultRate: 18,
+      customTaxName: 'Tax',
+    },
+    columns: {
+      itemLabel: 'Item',
+      hsnLabel: 'HSN/SAC',
+      showHsn: true,
+      unitLabel: 'Unit',
+      showUnit: false,
+      qtyLabel: 'Qty',
+      rateLabel: 'Rate',
+      taxLabel: 'GST %',
+      showTax: true,
+      discountLabel: 'Discount',
+      showDiscount: false,
+      amountLabel: 'Amount',
+      showAmount: true,
+      customColumns: [],
+    },
+    items: [
+      {
+        id: 'item-1',
+        name: '',
+        description: '',
+        showDescription: false,
+        hsnCode: '',
+        unit: 'Nos',
+        quantity: 1,
+        rate: 0,
+        taxRate: 18,
+        discountValue: 0,
+        discountType: 'percent',
+        customValues: {},
+      },
+    ],
+    globalDiscountValue: 0,
+    globalDiscountType: 'percent',
+    showGlobalDiscount: false,
+    additionalCharges: [],
+    showAdditionalCharges: false,
+    showTotalInWords: true,
+    roundOffTotal: false,
+    summariseTotalQty: false,
+    hideGrandTotal: false,
+    footer: {
+      showTerms: true,
+      terms: [
+        'This quotation is valid for 15 days from the date of issue.',
+        '50% advance payment upon project confirmation; remaining 50% on final delivery.',
+        'Applicable GST/taxes will be charged as per prevailing statutory rates.',
+      ],
+      showNotes: false,
+      notes: '',
+      showAttachments: false,
+      attachments: [],
+      showSignature: false,
+      signatureDataUrl: '',
+      signatoryName: 'Authorized Signatory',
+      showContact: false,
+      contactDetails: '',
+      showAdditionalInfo: false,
+      additionalInfo: '',
+    },
+    design: {
+      template: 'classic',
+      themeColor: '#733DD9',
+      headerContrast: 'auto',
+      fontFamily: 'Plus Jakarta Sans',
+      paperSize: 'A4',
+      margins: 'normal',
+      watermark: 'none',
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export type IndustryPresetKey =
+  | 'agencies'
+  | 'wholesale'
+  | 'consultants'
+  | 'construction'
+  | 'sales';
+
+export function createSampleQuotation(industry: IndustryPresetKey = 'agencies'): QuotationDocument {
+  const base = createBlankQuotation();
+
+  if (industry === 'wholesale') {
+    return {
+      ...base,
+      quotationNo: 'QTN-00418',
+      vendor: {
+        ...base.vendor,
+        name: 'Kaveri Industrial Supplies Pvt Ltd',
+        taxId: '29AABCK4829L1Z5',
+        street: 'Plot 42, Peenya Industrial Area Phase II',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560058',
+        email: 'sales@kaverisupplies.in',
+        phone: '+91 80 4120 8890',
+      },
+      client: {
+        ...base.client,
+        name: 'Apex Precision Manufacturing LLP',
+        taxId: '27AAECA9120M1Z9',
+        street: '18 MIDC Chakan, Sector 4',
+        city: 'Pune',
+        state: 'Maharashtra',
+        postalCode: '410501',
+        email: 'procurement@apexprecision.co.in',
+        phone: '+91 20 6721 4400',
+      },
+      columns: { ...base.columns, showUnit: true, showDiscount: true },
+      items: [
+        {
+          id: 'w-1',
+          name: 'CNC Machined Aluminum Flange (6061-T6)',
+          description: 'Anodized finish, tolerance +/- 0.02mm, batch certified',
+          showDescription: true,
+          hsnCode: '7616',
+          unit: 'Pcs',
+          quantity: 120,
+          rate: 480,
+          taxRate: 18,
+          discountValue: 5,
+          discountType: 'percent',
+          customValues: {},
+        },
+        {
+          id: 'w-2',
+          name: 'Stainless Steel Hex Socket Bolt Kit M8',
+          description: 'SS-316 marine grade, box of 50 fasteners',
+          showDescription: true,
+          hsnCode: '7318',
+          unit: 'Box',
+          quantity: 25,
+          rate: 920,
+          taxRate: 18,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+      ],
+      showAdditionalCharges: true,
+      additionalCharges: [{ id: 'ac-1', label: 'Insured Freight & Packaging', amount: 2400 }],
+      summariseTotalQty: true,
+    };
+  }
+
+  if (industry === 'consultants') {
+    return {
+      ...base,
+      currencyCode: 'USD',
+      quotationNo: 'QTN-2026-089',
+      taxConfig: { type: 'none', mode: 'exclusive', gstSplit: 'auto', defaultRate: 0, customTaxName: 'Tax' },
+      columns: { ...base.columns, showHsn: false, showTax: false, itemLabel: 'Engagement Scope' },
+      vendor: {
+        ...base.vendor,
+        country: 'United States',
+        name: 'Northstar Advisory Group LLC',
+        taxId: 'EIN 84-3920144',
+        street: '220 Montgomery St, Suite 1100',
+        city: 'San Francisco',
+        state: 'California',
+        postalCode: '94104',
+        email: 'advisory@northstargroup.io',
+        phone: '+1 (415) 555-0192',
+      },
+      client: {
+        ...base.client,
+        country: 'United States',
+        name: 'Meridian Health Systems',
+        taxId: 'EIN 91-4410288',
+        street: '450 Lexington Ave',
+        city: 'New York',
+        state: 'New York',
+        postalCode: '10017',
+        email: 'finance@meridianhealth.com',
+        phone: '+1 (212) 555-0148',
+      },
+      items: [
+        {
+          id: 'c-1',
+          name: 'Executive GTM Strategy & Pricing Audit',
+          description: '3-week stakeholder interviews, cohort economics & enterprise tier modeling',
+          showDescription: true,
+          hsnCode: '',
+          unit: 'Sprint',
+          quantity: 1,
+          rate: 6500,
+          taxRate: 0,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+        {
+          id: 'c-2',
+          name: 'Revenue Operations Playbook & Team Workshops',
+          description: '4 live half-day enablement sessions for 18 account executives',
+          showDescription: true,
+          hsnCode: '',
+          unit: 'Sessions',
+          quantity: 4,
+          rate: 1200,
+          taxRate: 0,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+      ],
+    };
+  }
+
+  if (industry === 'construction') {
+    return {
+      ...base,
+      quotationNo: 'QTN-INT-104',
+      title: 'Interior & Fit-Out Quotation',
+      vendor: {
+        ...base.vendor,
+        name: 'Atelier Vastu & Timber Studio',
+        taxId: '29AABCA7712D1Z2',
+        street: '14 Indiranagar 100 Feet Road',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560038',
+        email: 'projects@ateliervastu.in',
+        phone: '+91 98450 22190',
+      },
+      client: {
+        ...base.client,
+        name: 'Rohan & Meera Deshmukh Residence',
+        taxId: '',
+        street: 'Villa 19, Palm Meadows, Whitefield',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        postalCode: '560066',
+        email: 'rohan.deshmukh@gmail.com',
+        phone: '+91 98801 44512',
+      },
+      columns: { ...base.columns, showUnit: true },
+      items: [
+        {
+          id: 'grp-1',
+          isGroupHeader: true,
+          name: 'Phase 1 — Living & Dining Millwork',
+          hsnCode: '',
+          unit: '',
+          quantity: 0,
+          rate: 0,
+          taxRate: 0,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+        {
+          id: 'in-1',
+          name: 'Custom White Oak Fluted TV Console & Wall Panelling',
+          description: 'BWP Marine Ply core with natural PU matte veneer finish',
+          showDescription: true,
+          hsnCode: '9403',
+          unit: 'Sq.Ft',
+          quantity: 85,
+          rate: 1850,
+          taxRate: 18,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+        {
+          id: 'grp-2',
+          isGroupHeader: true,
+          name: 'Phase 2 — Modular Kitchen & Hardware',
+          hsnCode: '',
+          unit: '',
+          quantity: 0,
+          rate: 0,
+          taxRate: 0,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+        {
+          id: 'in-2',
+          name: 'L-Shaped Acrylic Kitchen Cabinetry (Soft-Close Hettich)',
+          description: 'Includes tall pantry pull-out, corner carousel, and quartz countertop installation',
+          showDescription: true,
+          hsnCode: '9403',
+          unit: 'Lot',
+          quantity: 1,
+          rate: 245000,
+          taxRate: 18,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+      ],
+      roundOffTotal: true,
+    };
+  }
+
+  if (industry === 'sales') {
+    return {
+      ...base,
+      quotationNo: 'QTN-ENT-309',
+      currencyCode: 'INR',
+      vendor: {
+        ...base.vendor,
+        name: 'CloudScale Systems India Pvt Ltd',
+        taxId: '27AADCC8891K1Z4',
+        street: 'One BKC, C-Wing, Floor 9',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        postalCode: '400051',
+        email: 'enterprise@cloudscale.in',
+        phone: '+91 22 6109 7700',
+      },
+      client: {
+        ...base.client,
+        name: 'FinBridge Capital Services Ltd',
+        taxId: '27AABCF5519P1Z8',
+        street: 'Nariman Point, Maker Chambers IV',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        postalCode: '400021',
+        email: 'it-procurement@finbridge.in',
+        phone: '+91 22 4091 3300',
+      },
+      items: [
+        {
+          id: 's-1',
+          name: 'Enterprise CRM Annual Seat Licenses (50 Users)',
+          description: 'Includes RBAC, audit logs, custom workflows & API access',
+          showDescription: true,
+          hsnCode: '998314',
+          unit: 'Seats',
+          quantity: 50,
+          rate: 4800,
+          taxRate: 18,
+          discountValue: 10,
+          discountType: 'percent',
+          customValues: {},
+        },
+        {
+          id: 's-2',
+          name: 'Dedicated Onboarding & Legacy Data Migration',
+          description: 'Full migration from spreadsheets + 60-day hypercare SLA',
+          showDescription: true,
+          hsnCode: '998313',
+          unit: 'Fixed',
+          quantity: 1,
+          rate: 45000,
+          taxRate: 18,
+          discountValue: 0,
+          discountType: 'percent',
+          customValues: {},
+        },
+      ],
+      columns: { ...base.columns, showDiscount: true },
+    };
+  }
+
+  // Default: Freelancers & Agencies
+  return {
+    ...base,
+    quotationNo: 'QTN-00142',
+    vendor: {
+      ...base.vendor,
+      name: 'Studio Pixel & Craft LLP',
+      taxId: '29AABCS4812P1Z6',
+      street: '42 Church Street, Shanthala Nagar',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      postalCode: '560001',
+      email: 'hello@studiopixelcraft.in',
+      phone: '+91 80 4112 5500',
+    },
+    client: {
+      ...base.client,
+      name: 'Veridian Commerce Pvt Ltd',
+      taxId: '29AAACV9932B1Z1',
+      street: '108 MG Road, Level 5',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      postalCode: '560001',
+      email: 'accounts@veridiancommerce.com',
+      phone: '+91 80 4421 9011',
+    },
+    columns: { ...base.columns, showUnit: true, showDiscount: true },
+    items: [
+      {
+        id: 'ag-1',
+        name: 'Brand Identity & Visual Design System',
+        description: 'Logo architecture, typography scale, color tokens & brand guidelines PDF',
+        showDescription: true,
+        hsnCode: '998391',
+        unit: 'Project',
+        quantity: 1,
+        rate: 45000,
+        taxRate: 18,
+        discountValue: 0,
+        discountType: 'percent',
+        customValues: {},
+      },
+      {
+        id: 'ag-2',
+        name: 'Responsive Web Application UI/UX & Frontend Build',
+        description: '12 custom screens in React + Tailwind with interactive prototyping',
+        showDescription: true,
+        hsnCode: '998314',
+        unit: 'Sprint',
+        quantity: 2,
+        rate: 32500,
+        taxRate: 18,
+        discountValue: 5,
+        discountType: 'percent',
+        customValues: {},
+      },
+      {
+        id: 'ag-3',
+        name: 'Technical SEO & Performance Optimization',
+        description: 'Schema markup, Core Web Vitals tuning & analytics instrumentation',
+        showDescription: true,
+        hsnCode: '998319',
+        unit: 'Retainer',
+        quantity: 1,
+        rate: 15000,
+        taxRate: 18,
+        discountValue: 0,
+        discountType: 'percent',
+        customValues: {},
+      },
+    ],
+    showGlobalDiscount: false,
+    showAdditionalCharges: false,
+    showTotalInWords: true,
+    roundOffTotal: true,
+    footer: {
+      ...base.footer,
+      showTerms: true,
+      showNotes: true,
+      notes: 'Thank you for considering Studio Pixel & Craft LLP. We look forward to building with you.',
+      showSignature: false,
+      signatoryName: 'Authorized Signatory',
+    },
+  };
+}
+
+export type FormatPresetKey =
+  | 'gst_quotation'
+  | 'interior_design'
+  | 'construction'
+  | 'proforma'
+  | 'purchase_order'
+  | 'delivery_challan'
+  | 'invoice';
+
+export function applyFormatPreset(doc: QuotationDocument, preset: FormatPresetKey): QuotationDocument {
+  const sample =
+    preset === 'interior_design' || preset === 'construction'
+      ? createSampleQuotation('construction')
+      : createSampleQuotation('agencies');
+
+  switch (preset) {
+    case 'gst_quotation':
+      return {
+        ...sample,
+        documentKind: 'quotation',
+        title: 'GST Quotation',
+        quotationNoLabel: 'Quotation No*',
+        quotationNo: 'QTN-GST-001',
+        taxConfig: { ...sample.taxConfig, type: 'gst_india' },
+        design: { ...sample.design, template: 'compact_gst' },
+      };
+    case 'interior_design':
+      return {
+        ...sample,
+        documentKind: 'quotation',
+        title: 'Interior Design Quotation',
+        quotationNo: 'QTN-INT-104',
+        design: { ...sample.design, template: 'executive', themeColor: '#475569' },
+      };
+    case 'construction':
+      return {
+        ...sample,
+        documentKind: 'quotation',
+        title: 'Construction Estimate & Quote',
+        quotationNo: 'QTN-CON-208',
+        design: { ...sample.design, template: 'modern', themeColor: '#0284C7' },
+      };
+    case 'proforma':
+      return {
+        ...sample,
+        documentKind: 'proforma',
+        title: 'Proforma Invoice',
+        quotationNoLabel: 'Proforma No*',
+        quotationNo: 'PI-00084',
+        dateLabel: 'Proforma Date*',
+        validTillLabel: 'Due Date',
+        vendor: { ...sample.vendor, sectionLabel: 'Billed By' },
+        client: { ...sample.client, sectionLabel: 'Billed To' },
+        design: { ...sample.design, template: 'modern' },
+      };
+    case 'purchase_order':
+      return {
+        ...sample,
+        documentKind: 'purchase_order',
+        title: 'Purchase Order',
+        quotationNoLabel: 'PO Number*',
+        quotationNo: 'PO-2026-041',
+        dateLabel: 'Order Date*',
+        validTillLabel: 'Expected Delivery',
+        vendor: { ...sample.vendor, sectionLabel: 'Issued By' },
+        client: { ...sample.client, sectionLabel: 'Supplier / Vendor' },
+        design: { ...sample.design, template: 'classic', themeColor: '#1E293B' },
+      };
+    case 'delivery_challan':
+      return {
+        ...sample,
+        documentKind: 'delivery_challan',
+        title: 'Delivery Challan',
+        quotationNoLabel: 'Challan No*',
+        quotationNo: 'DC-00119',
+        dateLabel: 'Dispatch Date*',
+        validTillLabel: 'Delivery Date',
+        vendor: { ...sample.vendor, sectionLabel: 'Consignor' },
+        client: { ...sample.client, sectionLabel: 'Consignee' },
+        shipping: { ...sample.shipping, enabled: true },
+        design: { ...sample.design, template: 'compact_gst' },
+      };
+    case 'invoice':
+      return {
+        ...sample,
+        documentKind: 'invoice',
+        title: 'Tax Invoice',
+        quotationNoLabel: 'Invoice No*',
+        quotationNo: 'INV-00142',
+        dateLabel: 'Invoice Date*',
+        validTillLabel: 'Due Date',
+        vendor: { ...sample.vendor, sectionLabel: 'Billed By' },
+        client: { ...sample.client, sectionLabel: 'Billed To' },
+        design: { ...sample.design, template: 'modern' },
+      };
+  }
+}
+
+export const DEFAULT_FANTASY_BRAND: FantasyBrandConfig = {
+  brandWord1: 'AURELIA',
+  brandWord2: 'VALEN',
+  buttonText: 'Enter Realm',
+  taglineLine1: 'Where ancient monoliths guard the skyward tides,',
+  taglineLine2: 'and whispered vows reshape the sunlit realms.',
+  domain1: 'CITADELS',
+  domain2: 'ARCANUM',
+  domain3: 'WILDS',
+  domain4: 'CHRONICLE',
+  aspectRatio: '16:9',
+};
+
+export const DEFAULT_AIRLINE_BRAND: AirlineBrandConfig = {
+  brandName: 'SKYWARD',
+  framing: '16:9',
+};
